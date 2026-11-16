@@ -95,142 +95,142 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="bg-surface/80 dark:bg-zinc-900/80 backdrop-blur-md p-4 sticky top-0 z-40 shadow-sm border-b border-black/5 dark:border-white/10 transition-all duration-300">
-        <div className="container mx-auto flex justify-between items-center relative">
-          <div className="flex items-center gap-2.5 sm:gap-4">
-            <Link href="/" className="flex items-center hover:opacity-90 transition-opacity" onClick={closeMobileMenu}>
-              <Image src="/images/logo.jpeg" alt="Spicewizz Logo" width={240} height={72} className="object-cover h-12 sm:h-14 md:h-16 w-auto rounded shadow-sm" priority />
+      <nav className="bg-surface/80 dark:bg-zinc-900/80 backdrop-blur-md px-3 sm:px-4 py-3 sticky top-0 z-40 shadow-sm border-b border-black/5 dark:border-white/10 transition-all duration-300">
+        <div className="container mx-auto flex justify-between items-center gap-3 relative">
+          {/* Left + Center: Logo, Location Button, and Navigation Links grouped closely */}
+          <div className="flex items-center gap-2.5 sm:gap-3.5 xl:gap-5 shrink-0">
+            <Link href="/" className="flex items-center hover:opacity-90 transition-opacity shrink-0" onClick={closeMobileMenu}>
+              <Image src="/images/logo.jpeg" alt="Spicewizz Logo" width={240} height={72} className="object-cover h-11 sm:h-13 md:h-14 w-auto rounded shadow-sm" priority />
             </Link>
 
             {/* Delivery Location Pill */}
             <button
               onClick={() => setIsModalOpen(true)}
-              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 text-xs font-semibold transition"
-              title="Select Delivery Location (Within 35 km)"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 text-xs font-semibold transition whitespace-nowrap shrink-0"
+              title={`Delivering to: ${location.city || 'Select Delivery Location'} (Within 35 km)`}
             >
               <MapPin size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span className="max-w-[85px] sm:max-w-[120px] md:max-w-[150px] truncate">
-                {location.city || 'Select Location'}
+              <span className="max-w-[85px] sm:max-w-[115px] xl:max-w-[130px] truncate">
+                {(location.city || 'Select Location').replace(/\s*\(.*?\)\s*/g, '').trim()}
               </span>
               <ChevronDown size={11} className="opacity-70 shrink-0" />
             </button>
-          </div>
 
-          
-          <div className="flex items-center space-x-4 md:space-x-8">
-            <div className="hidden md:flex space-x-6 items-center">
-              <Link href="/" className="text-foreground/80 font-medium hover:text-primary transition-colors">Home</Link>
-              <Link href="/about" className="text-foreground/80 font-medium hover:text-primary transition-colors">About</Link>
+            {/* Desktop Navigation List — Larger font size & positioned close to Location Pill */}
+            <div className="hidden lg:flex items-center gap-4 xl:gap-5 text-[15px] xl:text-base whitespace-nowrap pl-1 xl:pl-2">
+              <Link href="/" className="text-foreground/85 font-medium hover:text-primary transition-colors">Home</Link>
+              <Link href="/about" className="text-foreground/85 font-medium hover:text-primary transition-colors">About</Link>
               <div className="relative group">
-                <Link href="/products" className="text-foreground/80 font-medium hover:text-primary transition-colors py-4 flex items-center gap-1">
+                <Link href="/products" className="text-foreground/85 font-medium hover:text-primary transition-colors py-4 flex items-center gap-1">
                   Products
                   <ChevronDown size={16} className="transition-transform duration-200 group-hover:-rotate-180" />
                 </Link>
-                <div className="absolute top-full left-0 w-52 bg-surface dark:bg-zinc-900 rounded-xl shadow-lg border border-black/5 dark:border-white/5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 flex flex-col py-2 mt-[-8px]">
+                <div className="absolute top-full left-0 w-56 bg-surface dark:bg-zinc-900 rounded-xl shadow-lg border border-black/5 dark:border-white/5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 flex flex-col py-2 mt-[-8px]">
                   {NAVBAR_PRODUCTS.map((item) => (
                     <Link 
                       key={item} 
                       href={`/products?filter=${encodeURIComponent(item.toLowerCase())}`}
-                      className="px-4 py-2 text-sm text-foreground/80 hover:text-primary hover:bg-foreground/5 transition-colors"
+                      className="px-4 py-2 text-[15px] text-foreground/85 hover:text-primary hover:bg-foreground/5 transition-colors font-medium"
                     >
                       {item}
                     </Link>
                   ))}
                 </div>
               </div>
-              <Link href="/certifications" className="text-foreground/80 font-medium hover:text-primary transition-colors">Certifications</Link>
-              <Link href="/blog" className="text-foreground/80 font-medium hover:text-primary transition-colors">Journal</Link>
-              <Link href="/contact" className="text-foreground/80 font-medium hover:text-primary transition-colors">Contact</Link>
-              <Link href="/track-order" className="text-foreground/80 font-medium hover:text-primary transition-colors flex items-center gap-1.5">
-                <Truck size={14} className="text-emerald-600 dark:text-emerald-400" />
+              <Link href="/certifications" className="text-foreground/85 font-medium hover:text-primary transition-colors">Certifications</Link>
+              <Link href="/blog" className="text-foreground/85 font-medium hover:text-primary transition-colors">Journal</Link>
+              <Link href="/contact" className="text-foreground/85 font-medium hover:text-primary transition-colors">Contact</Link>
+              <Link href="/track-order" className="text-foreground/85 font-medium hover:text-primary transition-colors flex items-center gap-1.5 whitespace-nowrap">
+                <Truck size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>Track Order</span>
               </Link>
               <div className="relative group">
-                <button className="text-foreground/80 font-medium hover:text-primary transition-colors py-4 flex items-center gap-1">
+                <button className="text-foreground/85 font-medium hover:text-primary transition-colors py-4 flex items-center gap-1">
                   Vendors
                   <ChevronDown size={16} className="transition-transform duration-200 group-hover:-rotate-180" />
                 </button>
-                <div className="absolute top-full left-0 w-52 bg-surface dark:bg-zinc-900 rounded-xl shadow-lg border border-black/5 dark:border-white/5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 flex flex-col py-2 mt-[-8px]">
+                <div className="absolute top-full left-0 w-56 bg-surface dark:bg-zinc-900 rounded-xl shadow-lg border border-black/5 dark:border-white/5 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 flex flex-col py-2 mt-[-8px]">
                   <Link 
                     href="/vendors"
-                    className="px-4 py-2 text-sm text-foreground/80 hover:text-primary hover:bg-foreground/5 transition-colors font-bold text-emerald-600 dark:text-emerald-400"
+                    className="px-4 py-2 text-[15px] text-foreground/85 hover:text-primary hover:bg-foreground/5 transition-colors font-bold text-emerald-600 dark:text-emerald-400"
                   >
                     Browse Vendor Marketplace
                   </Link>
                   <div className="border-t border-black/5 dark:border-white/5 my-1" />
                   <Link 
                     href="/vendor/login"
-                    className="px-4 py-2 text-sm text-foreground/80 hover:text-primary hover:bg-foreground/5 transition-colors"
+                    className="px-4 py-2 text-[15px] text-foreground/85 hover:text-primary hover:bg-foreground/5 transition-colors font-medium"
                   >
                     Vendor Portal Login
                   </Link>
                   <Link 
                     href="/vendor/register"
-                    className="px-4 py-2 text-sm text-foreground/80 hover:text-primary hover:bg-foreground/5 transition-colors"
+                    className="px-4 py-2 text-[15px] text-foreground/85 hover:text-primary hover:bg-foreground/5 transition-colors font-medium"
                   >
                     Register as Vendor / Farmer
                   </Link>
                 </div>
               </div>
             </div>
+          </div>
 
-            <div className="flex items-center space-x-2 sm:space-x-3 md:space-x-4">
-              {/* Quick Commerce 35km Link */}
-              <Link 
-                href="/quick"
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition shadow-sm ${
-                  pathname === '/quick' || isQuickMode
-                    ? 'bg-amber-500 text-white shadow-amber-500/25 ring-2 ring-amber-400'
-                    : 'bg-amber-500/10 text-amber-900 dark:text-amber-300 hover:bg-amber-500/20 border border-amber-500/30'
-                }`}
-                title="Explore Quick Spices (Same Day Delivery within 35 km in Wayanad • Orders after 5 PM delivered next day)"
-              >
-                <Zap size={14} className={pathname === '/quick' || isQuickMode ? 'fill-current' : 'text-amber-600 dark:text-amber-400'} />
-                <span className="hidden sm:inline">⚡ Explore Quick Spices</span>
-                <span className="sm:hidden">⚡ Quick Spices</span>
-              </Link>
+          {/* Right Side Actions */}
+          <div className="flex items-center gap-2 sm:gap-2.5 xl:gap-3 shrink-0">
+            {/* Quick Commerce 35km Link */}
+            <Link 
+              href="/quick"
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition shadow-sm whitespace-nowrap shrink-0 ${
+                pathname === '/quick' || isQuickMode
+                  ? 'bg-amber-500 text-white shadow-amber-500/25 ring-2 ring-amber-400'
+                  : 'bg-amber-500/10 text-amber-900 dark:text-amber-300 hover:bg-amber-500/20 border border-amber-500/30'
+              }`}
+              title="Explore Quick Spices (Same Day Delivery within 35 km in Wayanad • Orders after 5 PM delivered next day)"
+            >
+              <Zap size={14} className={`shrink-0 ${pathname === '/quick' || isQuickMode ? 'fill-current' : 'text-amber-600 dark:text-amber-400'}`} />
+              <span className="hidden 2xl:inline">⚡ Explore Quick Spices</span>
+              <span className="2xl:hidden">⚡ Quick Spices</span>
+            </Link>
 
-              <div className="hidden md:flex items-center space-x-4 border-r border-black/10 dark:border-white/10 pr-4 mr-1">
-                {session && (session.user as any)?.role === 'Customer' ? (
-                  <button onClick={() => signOut()} className="text-sm font-bold text-foreground/80 hover:text-primary transition-colors">Log Out</button>
-                ) : (
-                  <>
-                    <Link href="/login" className="text-sm font-bold text-foreground/80 hover:text-primary transition-colors">Log In</Link>
-                    <Link href="/signup" className="text-sm font-bold bg-primary text-primary-foreground px-5 py-2 rounded-full shadow-sm hover:opacity-90 transition-opacity">Sign Up</Link>
-                  </>
-                )}
-              </div>
-
-              <button 
-                onClick={() => setIsCartOpen(true)}
-                className="relative text-foreground hover:text-primary bg-foreground/5 hover:bg-foreground/10 px-3 md:px-4 py-2 rounded-full transition-all flex items-center gap-2 border border-black/5 dark:border-white/5"
-              >
-                <ShoppingCart size={20} strokeWidth={2} />
-                <span className="text-sm font-semibold hidden md:inline">Cart</span>
-                <AnimatePresence>
-                  {totalItems > 0 && (
-                    <motion.div
-                      key={totalItems}
-                      initial={{ scale: 0, y: 5 }}
-                      animate={{ scale: 1, y: 0 }}
-                      exit={{ scale: 0, opacity: 0 }}
-                      className="absolute -top-2 -right-2 bg-moss-deep text-white text-xs font-bold h-[22px] w-[22px] rounded-full flex items-center justify-center shadow-sm"
-                    >
-                      {totalItems}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </button>
-
-
-              <button 
-                className="md:hidden text-foreground p-2 hover:bg-foreground/5 rounded-full transition-colors flex items-center justify-center"
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                aria-label="Toggle mobile menu"
-              >
-                {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-              </button>
+            <div className="hidden lg:flex items-center gap-3 border-r border-black/10 dark:border-white/10 pr-3 whitespace-nowrap shrink-0">
+              {session && (session.user as any)?.role === 'Customer' ? (
+                <button onClick={() => signOut()} className="text-[15px] font-bold text-foreground/85 hover:text-primary transition-colors whitespace-nowrap">Log Out</button>
+              ) : (
+                <>
+                  <Link href="/login" className="text-[15px] font-bold text-foreground/85 hover:text-primary transition-colors whitespace-nowrap">Log In</Link>
+                  <Link href="/signup" className="text-[15px] font-bold bg-primary text-primary-foreground px-4 py-1.5 rounded-full shadow-sm hover:opacity-90 transition-opacity whitespace-nowrap">Sign Up</Link>
+                </>
+              )}
             </div>
+
+            <button 
+              onClick={() => setIsCartOpen(true)}
+              className="relative text-foreground hover:text-primary bg-foreground/5 hover:bg-foreground/10 px-3 md:px-3.5 py-1.5 rounded-full transition-all flex items-center gap-1.5 border border-black/5 dark:border-white/5 whitespace-nowrap shrink-0"
+            >
+              <ShoppingCart size={19} strokeWidth={2} />
+              <span className="text-[15px] font-semibold hidden md:inline">Cart</span>
+              <AnimatePresence>
+                {totalItems > 0 && (
+                  <motion.div
+                    key={totalItems}
+                    initial={{ scale: 0, y: 5 }}
+                    animate={{ scale: 1, y: 0 }}
+                    exit={{ scale: 0, opacity: 0 }}
+                    className="absolute -top-2 -right-2 bg-moss-deep text-white text-xs font-bold h-[22px] w-[22px] rounded-full flex items-center justify-center shadow-sm"
+                  >
+                    {totalItems}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </button>
+
+
+            <button 
+              className="lg:hidden text-foreground p-2 hover:bg-foreground/5 rounded-full transition-colors flex items-center justify-center shrink-0"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label="Toggle mobile menu"
+            >
+              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
           </div>
         </div>
 
@@ -242,7 +242,7 @@ export default function Navbar() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -15 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
-              className="md:hidden absolute top-full left-0 right-0 bg-surface dark:bg-zinc-900 border-b border-black/5 dark:border-white/5 shadow-xl flex flex-col z-30 max-h-[calc(100dvh-4.5rem)] overflow-y-auto"
+              className="lg:hidden absolute top-full left-0 right-0 bg-surface dark:bg-zinc-900 border-b border-black/5 dark:border-white/5 shadow-xl flex flex-col z-30 max-h-[calc(100dvh-4.5rem)] overflow-y-auto"
             >
               <div className="flex flex-col p-6 space-y-5 pb-8">
                 {/* User action buttons (Login/SignUp or Logout) prominently placed at top of mobile menu */}

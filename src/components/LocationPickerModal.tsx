@@ -110,7 +110,9 @@ export default function LocationPickerModal() {
 
   const handleSelectHub = (hub: HubPreset) => {
     setSelectedHub(hub);
-    setLocation(hub.lat, hub.lng, `${hub.name}, ${hub.district}, Kerala`, hub.name);
+    const cleanCityName = hub.name.replace(/\s*\(.*?\)\s*/g, '').trim();
+    const displayCity = cleanCityName === 'Vythiri' ? 'Vythiri, Wayanad' : cleanCityName;
+    setLocation(hub.lat, hub.lng, `${hub.name}, ${hub.district}, Kerala`, displayCity);
     setTimeout(() => {
       setIsModalOpen(false);
     }, 300);
@@ -225,7 +227,12 @@ export default function LocationPickerModal() {
               <div className="flex flex-wrap gap-2">
                 {POPULAR_HUBS.map((hub) => {
                   const isDisabled = !!hub.disabled;
-                  const isCurrent = !isDisabled && (location.city.includes(hub.name) || selectedHub?.name === hub.name);
+                  const cleanHubName = hub.name.replace(/\s*\(.*?\)\s*/g, '').trim();
+                  const isCurrent =
+                    !isDisabled &&
+                    (location.city.includes(hub.name) ||
+                      location.city.includes(cleanHubName) ||
+                      selectedHub?.name === hub.name);
                   return (
                     <button
                       key={hub.name}
