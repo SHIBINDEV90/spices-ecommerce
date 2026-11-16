@@ -422,16 +422,27 @@ export default function VendorQuickCommercePage() {
               Or Quick Select Hub Preset
             </label>
             <div className="flex flex-wrap gap-1.5">
-              {POPULAR_HUBS.map((hub) => (
-                <button
-                  key={hub.name}
-                  type="button"
-                  onClick={() => handleSelectPresetHub(hub)}
-                  className="px-2.5 py-1 text-[11px] rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-medium transition"
-                >
-                  {hub.name}
-                </button>
-              ))}
+              {POPULAR_HUBS.map((hub) => {
+                const isDisabled = !!hub.disabled;
+                return (
+                  <button
+                    key={hub.name}
+                    type="button"
+                    disabled={isDisabled}
+                    title={isDisabled ? 'Coming soon' : hub.name}
+                    onClick={() => {
+                      if (!isDisabled) handleSelectPresetHub(hub);
+                    }}
+                    className={`px-2.5 py-1 text-[11px] rounded-lg font-medium transition ${
+                      isDisabled
+                        ? 'bg-neutral-100 text-neutral-400 opacity-50 blur-[0.8px] cursor-not-allowed select-none'
+                        : 'bg-neutral-100 hover:bg-neutral-200 text-neutral-700'
+                    }`}
+                  >
+                    {hub.name}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

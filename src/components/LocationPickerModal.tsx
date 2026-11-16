@@ -224,15 +224,23 @@ export default function LocationPickerModal() {
 
               <div className="flex flex-wrap gap-2">
                 {POPULAR_HUBS.map((hub) => {
-                  const isCurrent = location.city.includes(hub.name) || selectedHub?.name === hub.name;
+                  const isDisabled = !!hub.disabled;
+                  const isCurrent = !isDisabled && (location.city.includes(hub.name) || selectedHub?.name === hub.name);
                   return (
                     <button
                       key={hub.name}
-                      onClick={() => handleSelectHub(hub)}
+                      type="button"
+                      disabled={isDisabled}
+                      title={isDisabled ? 'Coming soon' : hub.name}
+                      onClick={() => {
+                        if (!isDisabled) handleSelectHub(hub);
+                      }}
                       className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition flex items-center gap-1.5 ${
-                        isCurrent
-                          ? 'border-primary bg-primary/10 text-primary'
-                          : 'border-neutral-200 dark:border-zinc-800 bg-neutral-50 dark:bg-zinc-800/60 text-neutral-700 dark:text-neutral-300 hover:border-neutral-400'
+                        isDisabled
+                          ? 'border-neutral-200 dark:border-zinc-800 bg-neutral-100 dark:bg-zinc-800/40 text-neutral-400 dark:text-neutral-500 opacity-50 blur-[0.8px] cursor-not-allowed select-none'
+                          : isCurrent
+                            ? 'border-primary bg-primary/10 text-primary'
+                            : 'border-neutral-200 dark:border-zinc-800 bg-neutral-50 dark:bg-zinc-800/60 text-neutral-700 dark:text-neutral-300 hover:border-neutral-400'
                       }`}
                     >
                       <MapPin className="w-3 h-3 opacity-70" />

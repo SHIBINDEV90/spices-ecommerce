@@ -14,6 +14,7 @@ export interface HubPreset {
   lat: number;
   lng: number;
   distanceFromBaseKm?: number;
+  disabled?: boolean;
 }
 
 // Spicewizz Central Office & Processing Hub in Wayanad
@@ -29,15 +30,16 @@ export const WAYANAD_OFFICE = {
 };
 
 // Towns & Local Delivery Hubs strictly within 35 km of Vythiri, Wayanad
+// Note: Set `disabled: false` (or remove `disabled: true`) to activate blurred hubs when ready
 export const POPULAR_HUBS: HubPreset[] = [
   { name: 'Vythiri (Office Base)', district: 'Wayanad', pincode: '673576', lat: 11.5561, lng: 76.0389, distanceFromBaseKm: 0 },
   { name: 'Kalpetta Town', district: 'Wayanad', pincode: '673121', lat: 11.6080, lng: 76.0827, distanceFromBaseKm: 9 },
   { name: 'Lakkidi / Churam', district: 'Wayanad', pincode: '673576', lat: 11.5173, lng: 76.0270, distanceFromBaseKm: 5 },
   { name: 'Meppadi / Chembra', district: 'Wayanad', pincode: '673577', lat: 11.5539, lng: 76.1264, distanceFromBaseKm: 12 },
   { name: 'Pozhuthana', district: 'Wayanad', pincode: '673575', lat: 11.5833, lng: 76.0167, distanceFromBaseKm: 8 },
-  { name: 'Sultan Bathery', district: 'Wayanad', pincode: '673592', lat: 11.6627, lng: 76.2570, distanceFromBaseKm: 29 },
-  { name: 'Mananthavady', district: 'Wayanad', pincode: '670645', lat: 11.8033, lng: 76.0044, distanceFromBaseKm: 32 },
-  { name: 'Thamarassery / Adivaram', district: 'Kozhikode Border', pincode: '673573', lat: 11.4172, lng: 75.9333, distanceFromBaseKm: 20 },
+  { name: 'Sultan Bathery', district: 'Wayanad', pincode: '673592', lat: 11.6627, lng: 76.2570, distanceFromBaseKm: 29, disabled: true },
+  { name: 'Mananthavady', district: 'Wayanad', pincode: '670645', lat: 11.8033, lng: 76.0044, distanceFromBaseKm: 32, disabled: true },
+  { name: 'Thamarassery / Adivaram', district: 'Kozhikode Border', pincode: '673573', lat: 11.4172, lng: 75.9333, distanceFromBaseKm: 20, disabled: true },
 ];
 
 
