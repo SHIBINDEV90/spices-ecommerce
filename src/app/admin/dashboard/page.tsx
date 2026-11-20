@@ -3,56 +3,132 @@ import Product from '@/lib/models/Product';
 import Order from '@/lib/models/Order';
 import Enquiry from '@/lib/models/Enquiry';
 import DashboardCharts from '@/components/admin/DashboardCharts';
-import { Package, ShoppingCart, MessageSquare, Users, IndianRupee, Bell, ArrowRight, Zap, Truck, Clock } from 'lucide-react';
+import { Package, ShoppingCart, MessageSquare, Users, IndianRupee, Bell, ArrowRight, Zap, Truck } from 'lucide-react';
 import Link from 'next/link';
 
-// Mock data builder for charts for now
-const getChartData = () => {
+export const dynamic = 'force-dynamic';
+
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function buildMonthlyChartData(orders: any[], enquiries: any[], monthsCount = 12) {
+  const now = new Date();
+  const buckets: {
+    key: string;
+    year: number;
+    month: number;
+    name: string;
+    fullLabel: string;
+    total: number;
+    ordersCount: number;
+    count: number;
+  }[] = [];
+
+  for (let i = monthsCount - 1; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const year = d.getFullYear();
+    const month = d.getMonth();
+    const monthName = MONTH_NAMES[month];
+    buckets.push({
+      key: `${year}-${month}`,
+      year,
+      month,
+      name: monthName,
+      fullLabel: `${monthName} ${year}`,
+      total: 0,
+      ordersCount: 0,
+      count: 0,
+    });
+  }
+
+  const bucketMap = new Map(buckets.map((b) => [b.key, b]));
+
+  for (const order of orders) {
+    if (!order?.createdAt) continue;
+    const dt = new Date(order.createdAt);
+    if (isNaN(dt.getTime())) continue;
+    const key = `${dt.getFullYear()}-${dt.getMonth()}`;
+    const bucket = bucketMap.get(key);
+    if (bucket) {
+      bucket.total += Number(order.totalAmount) || 0;
+      bucket.ordersCount += 1;
+    }
+  }
+
+  for (const enquiry of enquiries) {
+    if (!enquiry?.createdAt) continue;
+    const dt = new Date(enquiry.createdAt);
+    if (isNaN(dt.getTime())) continue;
+    const key = `${dt.getFullYear()}-${dt.getMonth()}`;
+    const bucket = bucketMap.get(key);
+    if (bucket) {
+      bucket.count += 1;
+    }
+  }
+
   return {
-    revenue: [
-      { name: 'Jan', total: 1200 },
-      { name: 'Feb', total: 2100 },
-      { name: 'Mar', total: 3400 },
-      { name: 'Apr', total: 5200 },
-      { name: 'May', total: 4800 },
-      { name: 'Jun', total: 8500 },
-    ],
-    enquiries: [
-      { name: 'Jan', count: 12 },
-      { name: 'Feb', count: 19 },
-      { name: 'Mar', count: 15 },
-      { name: 'Apr', count: 32 },
-      { name: 'May', count: 28 },
-      { name: 'Jun', count: 48 },
-    ]
+    revenue: buckets.map(({ name, fullLabel, total, ordersCount }) => ({
+      name,
+      fullLabel,
+      total: Math.round(total),
+      ordersCount,
+    })),
+    enquiries: buckets.map(({ name, fullLabel, count }) => ({
+      name,
+      fullLabel,
+      count,
+    })),
   };
-};
+}
 
 export default async function AdminDashboardPage() {
   await dbConnect();
 
-  const totalProducts = await Product.countDocuments();
-  const totalOrders = await Order.countDocuments();
-  const quickOrdersCount = await Order.countDocuments({ deliveryType: 'quick' });
-  const pendingQuickOrdersCount = await Order.countDocuments({ 
-    deliveryType: 'quick', 
-    orderStatus: { $in: ['Pending', 'Paid'] } 
-  });
-  const totalEnquiries = await Enquiry.countDocuments();
-  const pendingEnquiriesCount = await Enquiry.countDocuments({ status: 'pending' });
-  
-  // Unique Customers calculation
-  const uniqueCustomers = await Order.distinct('customerEmail');
-  
-  // Total Revenue calculation
-  const paidOrders = await Order.find({ paymentStatus: 'paid' });
-  const totalRevenue = paidOrders.reduce((acc, order) => acc + order.totalAmount, 0);
+  const now = new Date();
+  const twelveMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 11, 1);
 
-  // Recent Activity Lookups
-  const recentOrders = await Order.find().sort({ createdAt: -1 }).limit(5);
-  const recentEnquiries = await Enquiry.find().sort({ createdAt: -1 }).limit(5);
+  const [
+    totalProducts,
+    totalOrders,
+    pendingQuickOrdersCount,
+    totalEnquiries,
+    pendingEnquiriesCount,
+    uniqueCustomers,
+    revenueOrders,
+    enquiriesLastYear,
+    recentOrders,
+    recentEnquiries,
+  ] = await Promise.all([
+    Product.countDocuments(),
+    Order.countDocuments(),
+    Order.countDocuments({
+      deliveryType: 'quick',
+      orderStatus: { $in: ['Pending', 'Paid'] },
+    }),
+    Enquiry.countDocuments(),
+    Enquiry.countDocuments({ status: 'pending' }),
+    Order.distinct('customerEmail'),
+    Order.find({
+      orderStatus: { $ne: 'Cancelled' },
+      paymentStatus: { $ne: 'failed' },
+      $or: [
+        { paymentStatus: 'paid' },
+        { orderStatus: { $in: ['Paid', 'Shipped', 'Delivered'] } },
+        { paymentMethod: 'cod' },
+      ],
+    })
+      .select('totalAmount createdAt paymentStatus orderStatus paymentMethod')
+      .lean(),
+    Enquiry.find({
+      createdAt: { $gte: twelveMonthsAgo },
+    })
+      .select('createdAt status')
+      .lean(),
+    Order.find().sort({ createdAt: -1 }).limit(5),
+    Enquiry.find().sort({ createdAt: -1 }).limit(5),
+  ]);
 
-  const charts = getChartData();
+  const totalRevenue = revenueOrders.reduce((acc, order: any) => acc + (Number(order.totalAmount) || 0), 0);
+  const charts = buildMonthlyChartData(revenueOrders, enquiriesLastYear, 12);
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
@@ -128,7 +204,7 @@ export default async function AdminDashboardPage() {
           { label: 'Total Orders', value: totalOrders, icon: ShoppingCart, color: 'text-orange-400' },
           { label: 'Total Enquiries', value: totalEnquiries, icon: MessageSquare, color: 'text-amber-400' },
           { label: 'Total Customers', value: uniqueCustomers.length, icon: Users, color: 'text-green-400' },
-          { label: 'Total Revenue', value: `₹${totalRevenue.toLocaleString()}`, icon: IndianRupee, color: 'text-emerald-400' },
+          { label: 'Total Revenue', value: `₹${Math.round(totalRevenue).toLocaleString('en-IN')}`, icon: IndianRupee, color: 'text-emerald-400' },
         ].map((metric, idx) => {
           const Icon = metric.icon;
           return (
@@ -271,4 +347,3 @@ export default async function AdminDashboardPage() {
     </div>
   );
 }
-
