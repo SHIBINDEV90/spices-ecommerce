@@ -1,19 +1,78 @@
 {
-  "name": "Spicewizz",
-  "short_name": "Spicewizz",
+  "id": "/",
+  "name": "SpiceWizz - Authentic Malabar Coast Spices",
+  "short_name": "SpiceWizz",
+  "description": "Shop authentic Wayanad & Malabar Coast spices with Same Day Quick Commerce delivery.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#317a26",
+  "background_color": "#faf9f5",
+  "categories": ["shopping", "food"],
   "icons": [
     {
       "src": "/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
-  "theme_color": "#8FB744",
-  "background_color": "#8FB744",
-  "display": "standalone"
+  "screenshots": [
+    {
+      "src": "/pwa/screenshot-desktop.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "SpiceWizz Desktop Storefront - Authentic Malabar Coast Spices"
+    },
+    {
+      "src": "/pwa/screenshot-mobile.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "SpiceWizz Mobile Storefront - Same Day Quick Commerce in Wayanad"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Quick Spices (35 km)",
+      "short_name": "Quick",
+      "description": "Same Day hyperlocal spice delivery in Wayanad",
+      "url": "/quick",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Shop All Spices",
+      "short_name": "Shop",
+      "description": "Browse authentic Malabar Coast spices",
+      "url": "/products",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Track Order",
+      "short_name": "Track",
+      "description": "Track your SpiceWizz order status",
+      "url": "/track-order",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
 }

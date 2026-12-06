@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { EB_Garamond, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import { CartProvider } from "@/context/CartContext";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Providers } from "@/components/Providers";
@@ -19,9 +20,16 @@ const hankenGrotesk = Hanken_Grotesk({
   subsets: ["latin"],
 });
 
+export const viewport: Viewport = {
+  themeColor: "#317a26",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
-  title: "Spicewizz",
-  description: "Exporters of fine Kerala spices",
+  title: "SpiceWizz | Authentic Malabar Coast & Wayanad Spices",
+  applicationName: "SpiceWizz",
+  description: "Exporters of fine Kerala spices with Same Day Quick Commerce delivery in Wayanad.",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -35,6 +43,14 @@ export const metadata: Metadata = {
     ],
   },
   manifest: "/site.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "SpiceWizz",
+  },
+  formatDetection: {
+    telephone: false,
+  },
 };
 
 export default function RootLayout({
@@ -52,6 +68,7 @@ export default function RootLayout({
             <Navbar />
             <main className="flex-1">{children}</main>
             <Footer />
+            <PwaInstallPrompt />
           </CartProvider>
         </Providers>
       </body>
