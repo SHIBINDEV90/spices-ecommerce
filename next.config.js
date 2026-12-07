@@ -36,7 +36,7 @@ const nextConfig = {
         ],
       },
       {
-        source: '/site.webmanifest',
+        source: '/manifest.webmanifest',
         headers: [
           {
             key: 'Content-Type',

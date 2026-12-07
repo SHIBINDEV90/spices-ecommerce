@@ -8,6 +8,7 @@ import { useLocation } from '@/context/LocationContext';
 import { useState } from 'react';
 import CartDrawer from './CartDrawer';
 import LocationPickerModal from './LocationPickerModal';
+import { PWAHeaderInstall } from './pwa/PWAHeaderInstall';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSession, signOut } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
@@ -191,6 +192,8 @@ export default function Navbar() {
               <span className="2xl:hidden">⚡ Quick Spices</span>
             </Link>
 
+            <PWAHeaderInstall />
+
             <div className="hidden lg:flex items-center gap-3 border-r border-black/10 dark:border-white/10 pr-3 whitespace-nowrap shrink-0">
               {session && (session.user as any)?.role === 'Customer' ? (
                 <button onClick={() => signOut()} className="text-[15px] font-bold text-foreground/85 hover:text-primary transition-colors whitespace-nowrap">Log Out</button>
@@ -293,6 +296,9 @@ export default function Navbar() {
                     Same Day
                   </span>
                 </Link>
+
+                {/* Mobile PWA Install Shortcut */}
+                <PWAHeaderInstall mobile onAction={closeMobileMenu} />
 
                 <Link href="/" onClick={closeMobileMenu} className="text-foreground/90 font-medium hover:text-primary transition-colors text-lg">Home</Link>
                 <Link href="/about" onClick={closeMobileMenu} className="text-foreground/90 font-medium hover:text-primary transition-colors text-lg">About</Link>

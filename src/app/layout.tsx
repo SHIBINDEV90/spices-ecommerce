@@ -3,12 +3,13 @@ import { EB_Garamond, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import PwaInstallPrompt from "@/components/PwaInstallPrompt";
+import InstallPrompt from "@/components/pwa/InstallPrompt";
+import ServiceWorkerRegister from "@/components/pwa/ServiceWorkerRegister";
 import { CartProvider } from "@/context/CartContext";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Providers } from "@/components/Providers";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 const ebGaramond = EB_Garamond({
   variable: "--font-eb-garamond",
@@ -21,32 +22,34 @@ const hankenGrotesk = Hanken_Grotesk({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#317a26",
   width: "device-width",
   initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+  themeColor: "#24452f",
 };
 
 export const metadata: Metadata = {
-  title: "SpiceWizz | Authentic Malabar Coast & Wayanad Spices",
+  title: {
+    default: "SpiceWizz",
+    template: "%s | SpiceWizz",
+  },
+  description: "Shop premium Indian spices online at SpiceWizz.",
   applicationName: "SpiceWizz",
-  description: "Exporters of fine Kerala spices with Same Day Quick Commerce delivery in Wayanad.",
+  appleWebApp: {
+    capable: true,
+    title: "SpiceWizz",
+    statusBarStyle: "default",
+  },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
     ],
     apple: [
-      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
     ],
-  },
-  manifest: "/site.webmanifest",
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "default",
-    title: "SpiceWizz",
   },
   formatDetection: {
     telephone: false,
@@ -68,7 +71,8 @@ export default function RootLayout({
             <Navbar />
             <main className="flex-1">{children}</main>
             <Footer />
-            <PwaInstallPrompt />
+            <InstallPrompt />
+            <ServiceWorkerRegister />
           </CartProvider>
         </Providers>
       </body>
