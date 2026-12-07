@@ -9,6 +9,8 @@ Required GitHub repository secrets:
 
 
 
+
+
 ```bash
 VPS_HOST
 VPS_USER
