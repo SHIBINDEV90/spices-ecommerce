@@ -12,8 +12,19 @@ export async function GET() {
   await connectToDatabase();
   // Ensure Vendor model is registered for populate
   if (!Vendor) {}
-  const products = await Product.find({ approvalStatus: 'Approved' }).populate('vendorId', 'businessName ownerName vendorType businessAddress status');
-  return NextResponse.json(products);
+  const products = await Product.find({ approvalStatus: 'Approved' })
+    .populate('vendorId', 'businessName ownerName vendorType businessAddress status')
+    .sort({ createdAt: -1 })
+    .lean();
+
+  // Order direct admin-added products first, followed by vendor-added products
+  const sortedProducts = [...products].sort((a: any, b: any) => {
+    const aIsVendor = a.vendorId ? 1 : 0;
+    const bIsVendor = b.vendorId ? 1 : 0;
+    return aIsVendor - bIsVendor;
+  });
+
+  return NextResponse.json(sortedProducts);
 }
 
 export async function POST(request: Request) {

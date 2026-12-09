@@ -13,17 +13,28 @@ import QuickCommerceBanner from '@/components/QuickCommerceBanner';
 
 
 export default function Home() {
-  const [products, setProducts] = useState<Product[]>([]);
+  const [adminProducts, setAdminProducts] = useState<Product[]>([]);
+  const [vendorProducts, setVendorProducts] = useState<Product[]>([]);
+  const [loadingProducts, setLoadingProducts] = useState(true);
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         const res = await fetch('/api/products');
         const data = await res.json();
-        // Take first 4 products for the homepage
-        setProducts(data.slice(0, 4));
+        const list: Product[] = Array.isArray(data) ? data : [];
+
+        // First row: direct admin-added products (no vendorId)
+        const directAdmin = list.filter((p: any) => !p.vendorId);
+        // Subsequent row: vendor-added products (has vendorId)
+        const fromVendors = list.filter((p: any) => !!p.vendorId);
+
+        setAdminProducts(directAdmin.slice(0, 4));
+        setVendorProducts(fromVendors.slice(0, 4));
       } catch (err) {
         console.error("Error fetching products", err);
+      } finally {
+        setLoadingProducts(false);
       }
     };
     fetchProducts();
@@ -97,24 +108,65 @@ export default function Home() {
             <h4 className="font-label-md text-xs text-moss-deep uppercase tracking-widest mb-1">From Our Farms</h4>
             <h2 className="font-headline-lg text-2xl md:text-3xl text-slate-ink">Featured Products</h2>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {products.map((product, idx) => (
-              <ProductCard 
-                key={product._id} 
-                product={product} 
-                index={idx} 
-                featured={idx < 2} 
-              />
-            ))}
-          </div>
-            
-          {products.length === 0 && (
+          {loadingProducts ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
               {[1, 2, 3, 4].map((item) => (
                 <div key={item} className="bg-surface rounded-2xl border border-neutral-200/60 p-8 text-center h-72 flex items-center justify-center">
                   <p className="text-foreground/50 text-sm font-medium">Loading products...</p>
                 </div>
               ))}
+            </div>
+          ) : (
+            <div className="space-y-8">
+              {/* Row 1: Direct Admin-Added Products */}
+              {adminProducts.length > 0 && (
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-moss-deep bg-moss-deep/10 border border-moss-deep/20 px-3 py-1 rounded-full">
+                      <ShieldCheck size={14} />
+                      SpiceWizz Direct
+                    </span>
+                    <Link href="/products?source=direct" className="text-xs font-semibold text-moss-deep hover:underline">
+                      View All Direct &rarr;
+                    </Link>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    {adminProducts.map((product, idx) => (
+                      <ProductCard
+                        key={product._id}
+                        product={product}
+                        index={idx}
+                        featured={idx < 2}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Row 2: Vendor-Added Products */}
+              {vendorProducts.length > 0 && (
+                <div>
+                  <div className="flex items-center justify-between mb-4 pt-2 border-t border-surface-variant/60">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-500/10 border border-amber-500/25 px-3 py-1 rounded-full">
+                      <Tractor size={14} />
+                      From Verified Vendors &amp; Farmers
+                    </span>
+                    <Link href="/products?source=vendors" className="text-xs font-semibold text-amber-800 hover:underline">
+                      View All Vendors &rarr;
+                    </Link>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    {vendorProducts.map((product, idx) => (
+                      <ProductCard
+                        key={product._id}
+                        product={product}
+                        index={idx}
+                        featured={false}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
