@@ -12,12 +12,27 @@ async function getProducts() {
   await connectToDatabase();
   // Ensure Vendor model is registered for populate
   if (!VendorModel) {}
-  const products = await ProductModel.find({ approvalStatus: 'Approved' })
+  const products = await ProductModel.find({
+    $or: [
+      { approvalStatus: 'Approved' },
+      { approvalStatus: { $exists: false } },
+      { vendorId: { $exists: false }, approvalStatus: { $ne: 'Rejected' } },
+      { vendorId: null, approvalStatus: { $ne: 'Rejected' } },
+    ],
+  })
     .populate('vendorId', 'businessName ownerName vendorType businessAddress status')
+    .sort({ createdAt: -1 })
     .lean();
-  
+
+  // Order SpiceWizz Direct (admin-added) products first, followed by vendor-added products
+  const sortedProducts = [...products].sort((a: any, b: any) => {
+    const aIsVendor = a.vendorId ? 1 : 0;
+    const bIsVendor = b.vendorId ? 1 : 0;
+    return aIsVendor - bIsVendor;
+  });
+
   // Parse MongoDB documents to plain objects for safe passing to client components
-  return JSON.parse(JSON.stringify(products));
+  return JSON.parse(JSON.stringify(sortedProducts));
 }
 
 export default async function ProductsPage({
@@ -171,6 +186,62 @@ export default async function ProductsPage({
           <Link href="/products" className="text-primary font-bold hover:underline">
             View all available products
           </Link>
+        </div>
+      ) : source === 'all' ? (
+        <div className="space-y-12">
+          {/* SpiceWizz Direct (Admin-Added) Products First */}
+          {filteredProducts.some((p: any) => !p.vendorId) && (
+            <div>
+              <div className="flex items-center justify-between mb-5">
+                <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary bg-primary/10 border border-primary/20 px-3.5 py-1.5 rounded-full">
+                  <ShieldCheck size={15} />
+                  Spicewizz Direct ({filteredProducts.filter((p: any) => !p.vendorId).length})
+                </span>
+                <Link href={buildQuery('direct')} className="text-xs font-bold text-primary hover:underline">
+                  View Direct Only &rarr;
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                {filteredProducts
+                  .filter((p: any) => !p.vendorId)
+                  .map((product: any, index: number) => (
+                    <ProductCard
+                      key={product._id}
+                      product={product}
+                      index={index}
+                      featured={!filter && index < 2}
+                    />
+                  ))}
+              </div>
+            </div>
+          )}
+
+          {/* Vendor-Added Products Below */}
+          {filteredProducts.some((p: any) => !!p.vendorId) && (
+            <div className="pt-4 border-t border-black/10 dark:border-white/10">
+              <div className="flex items-center justify-between mb-5">
+                <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-3.5 py-1.5 rounded-full">
+                  <Tractor size={15} />
+                  Vendor &amp; Farmer Marketplace ({filteredProducts.filter((p: any) => !!p.vendorId).length})
+                </span>
+                <Link href={buildQuery('vendors')} className="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline">
+                  View Vendors Only &rarr;
+                </Link>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                {filteredProducts
+                  .filter((p: any) => !!p.vendorId)
+                  .map((product: any, index: number) => (
+                    <ProductCard
+                      key={product._id}
+                      product={product}
+                      index={index}
+                      featured={false}
+                    />
+                  ))}
+              </div>
+            </div>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">

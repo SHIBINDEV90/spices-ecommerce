@@ -12,7 +12,14 @@ export async function GET() {
   await connectToDatabase();
   // Ensure Vendor model is registered for populate
   if (!Vendor) {}
-  const products = await Product.find({ approvalStatus: 'Approved' })
+  const products = await Product.find({
+    $or: [
+      { approvalStatus: 'Approved' },
+      { approvalStatus: { $exists: false } },
+      { vendorId: { $exists: false }, approvalStatus: { $ne: 'Rejected' } },
+      { vendorId: null, approvalStatus: { $ne: 'Rejected' } },
+    ],
+  })
     .populate('vendorId', 'businessName ownerName vendorType businessAddress status')
     .sort({ createdAt: -1 })
     .lean();
